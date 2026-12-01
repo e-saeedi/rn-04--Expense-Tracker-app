@@ -4,11 +4,11 @@ import { GlobalStyles } from "../../constants/styles";
 import DateItemPicker from "react-native-ui-datepicker";
 import dayjs from "dayjs";
 
-function DateInput({ label, date, onchangeDate }) {
+function DateInput({ label, date, onchangeDate, style }) {
   const [modalVisible, setModalVisible] = useState(false);
 
   return (
-    <View style={styles.inputContainer}>
+    <View style={[styles.inputContainer, style]}>
       <Text style={styles.label}>{label}</Text>
 
       <Pressable
@@ -59,14 +59,14 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   label: {
-    fontSize: 12,
+    fontSize: 15,
     color: GlobalStyles.colors.primary100,
-    marginBottom: 4,
+    marginBottom: 8,
   },
   input: {
     padding: 8,
     backgroundColor: GlobalStyles.colors.primary100,
-    borderRadius: 6,
+    borderRadius: 10,
     justifyContent: "center",
   },
   inputText: {

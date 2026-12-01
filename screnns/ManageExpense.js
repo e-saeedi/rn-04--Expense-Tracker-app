@@ -47,6 +47,7 @@ function ManageExpense({ route, navigation }) {
   return (
     <View style={styles.container}>
       <ExpenseForm />
+
       <View style={styles.Buttons}>
         <Button style={styles.Button} mode="flat" onPress={cancelHandler}>
           Cancel
@@ -73,6 +74,7 @@ export default ManageExpense;
 
 const styles = StyleSheet.create({
   container: {
+    // justifyContent: "center",
     flex: 1,
     padding: 24,
     backgroundColor: GlobalStyles.colors.primary800,
@@ -81,6 +83,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+    marginTop: 16,
   },
   Button: {
     minWidth: 120,
@@ -93,15 +96,5 @@ const styles = StyleSheet.create({
     borderTopColor: GlobalStyles.colors.primary200,
     alignItems: "center",
   },
-  test: {
-    borderRadius: 10,
-    margin: 2,
-    backgroundColor: GlobalStyles.colors.primary50,
-  },
-  test2: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-    paddingVertical: 6,
-  },
+  test: {},
 });

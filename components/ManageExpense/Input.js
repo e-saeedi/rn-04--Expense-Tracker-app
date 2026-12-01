@@ -2,11 +2,17 @@ import { Text, View, TextInput, StyleSheet } from "react-native";
 
 import { GlobalStyles } from "../../constants/styles";
 
-function Input({ label, TextInputConfig }) {
+function Input({ label, TextInputConfig, style }) {
+  const inputStyles = [styles.inputstyle];
+
+  if (TextInputConfig && TextInputConfig.multiline) {
+    inputStyles.push(styles.inputMultiline);
+  }
+
   return (
-    <View style={styles.inputContainer}>
+    <View style={[styles.inputContainer, style]}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput {...TextInputConfig} />
+      <TextInput style={inputStyles} {...TextInputConfig} />
     </View>
   );
 }
@@ -16,13 +22,25 @@ const styles = StyleSheet.create({
   inputContainer: {
     marginHorizontal: 4,
     marginVertical: 8,
-    borderBottomColor: GlobalStyles.colors.primary100,
-    borderBottomWidth: 1,
   },
-
   label: {
-    fontSize: 12,
+    fontSize: 15,
     color: GlobalStyles.colors.primary100,
-    marginBottom: 4,
+    marginBottom: 8,
+  },
+  input: {
+    backgroundColor: GlobalStyles.colors.primary100,
+    color: GlobalStyles.colors.primary700,
+    padding: 5,
+    borderRadius: 10,
+    fontSize: 18,
+  },
+  inputMultiline: {
+    minHeight: 100,
+    textAlignVertical: "top",
+  },
+  inputstyle: {
+    backgroundColor: GlobalStyles.colors.primary100,
+    borderRadius: 10,
   },
 });
