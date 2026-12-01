@@ -1,12 +1,38 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useState } from "react";
+import dayjs from "dayjs";
 
 import Input from "./Input";
+import Button from "../UI/Button";
 import DateInput from "./DateInput";
 import { GlobalStyles } from "../../constants/styles";
 
-function ExpenseForm() {
-  const [selectedDate, setSelectedDate] = useState(new Date());
+function ExpenseForm({ onCancel, onSubmit, submitButtonLabel }) {
+  const [inputValues, setInputValues] = useState({
+    amount: "",
+    date: dayjs().format("YYYY-MM-DD"),
+    description: "",
+  });
+
+  function inputChangedHandler(inputIdentifier, enteredValue) {
+    setInputValues((curInputValues) => {
+      return {
+        ...curInputValues,
+        [inputIdentifier]: enteredValue,
+      };
+    });
+  }
+
+  function submitHandler() {
+    const expenseDate = {
+      amount: +inputValues.amount,
+      date: new Date(inputValues.date),
+      description: inputValues.description,
+    };
+
+    onSubmit(expenseDate);
+  }
+
   return (
     <View style={styles.form}>
       <Text style={styles.title}> Your Expense</Text>
@@ -15,16 +41,20 @@ function ExpenseForm() {
           style={styles.rowInput}
           label="Amount:"
           TextInputConfig={{
-            fontSize: 15,
-
+            fontSize: 18,
             keyboardType: "decimal-pad",
+            onChangeText: inputChangedHandler.bind(this, "amount"),
+            value: inputValues.amount,
           }}
         />
         <DateInput
           style={styles.rowInput}
-          label="Date:"
-          date={selectedDate}
-          onchangeDate={(newDate) => setSelectedDate(new Date(newDate))}
+          label="date:"
+          date={inputValues.date}
+          onChangeDate={(newDate) => {
+            const formattedDate = dayjs(newDate).format("YYYY-MM-DD");
+            inputChangedHandler("date", formattedDate);
+          }}
         />
       </View>
 
@@ -35,8 +65,18 @@ function ExpenseForm() {
           backgroundColor: GlobalStyles.colors.primary100,
           borderRadius: 10,
           multiline: true,
+          onChangeText: inputChangedHandler.bind(this, "description"),
+          value: inputValues.description,
         }}
       />
+      <View style={styles.Buttons}>
+        <Button style={styles.Button} mode="flat" onPress={onCancel}>
+          Cancel
+        </Button>
+        <Button style={styles.Button} onPress={submitHandler}>
+          {submitButtonLabel}
+        </Button>
+      </View>
     </View>
   );
 }
@@ -59,5 +99,15 @@ const styles = StyleSheet.create({
   },
   rowInput: {
     flex: 1,
+  },
+  Buttons: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 16,
+  },
+  Button: {
+    minWidth: 120,
+    marginHorizontal: 8,
   },
 });

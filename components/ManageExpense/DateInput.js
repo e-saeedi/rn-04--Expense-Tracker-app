@@ -4,7 +4,7 @@ import { GlobalStyles } from "../../constants/styles";
 import DateItemPicker from "react-native-ui-datepicker";
 import dayjs from "dayjs";
 
-function DateInput({ label, date, onchangeDate, style }) {
+function DateInput({ label, date, onChangeDate, style }) {
   const [modalVisible, setModalVisible] = useState(false);
 
   return (
@@ -16,7 +16,9 @@ function DateInput({ label, date, onchangeDate, style }) {
         onPress={() => setModalVisible(true)}
       >
         <Text style={styles.inputText}>
-          {date ? dayjs(date).format("DD/MM/YYYY") : "YYYY-MM-DD"}
+          {date
+            ? dayjs(date).format("YYYY-MM-DD")
+            : dayjs().format("YYYY-MM-DD")}
         </Text>
       </Pressable>
 
@@ -32,18 +34,46 @@ function DateInput({ label, date, onchangeDate, style }) {
               mode="single"
               date={date || dayjs()}
               onChange={(params) => {
-                onchangeDate(params.date);
+                onChangeDate(params.date);
                 setModalVisible(false);
               }}
-              selectedBgColor={GlobalStyles.colors.primary500}
-              headerButtonColor={GlobalStyles.colors.primary500}
+              styles={{
+                today: {
+                  borderColor: GlobalStyles.colors.primary500,
+                  borderWidth: 2,
+                  borderRadius: 10,
+                },
+                today_label: {
+                  color: GlobalStyles.colors.primary500,
+                  fontWeight: "bold",
+                },
+                selected: {
+                  backgroundColor: GlobalStyles.colors.primary500,
+                  borderRadius: 10,
+                },
+                selected_label: {
+                  color: "white",
+                  fontWeight: "bold",
+                },
+              }}
             />
-            <Pressable
-              style={styles.closeButton}
-              onPress={() => setModalVisible(false)}
-            >
-              <Text style={styles.closeText}>Cancel</Text>
-            </Pressable>
+            <View style={styles.footerButtons}>
+              <Pressable
+                style={styles.closeButton}
+                onPress={() => {
+                  onChangeDate(dayjs());
+                  setModalVisible(false);
+                }}
+              >
+                <Text style={styles.closeText}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={styles.closeButton}
+                onPress={() => onChangeDate(dayjs())}
+              >
+                <Text style={styles.closeText}>Today</Text>
+              </Pressable>
+            </View>
           </View>
         </View>
       </Modal>
@@ -71,7 +101,7 @@ const styles = StyleSheet.create({
   },
   inputText: {
     color: GlobalStyles.colors.primary700,
-    fontSize: 16,
+    fontSize: 20,
   },
   pressed: {
     opacity: 0.75,
@@ -90,12 +120,15 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   closeButton: {
-    alignSelf: "flex-end",
     padding: 8,
     marginTop: 4,
   },
   closeText: {
     color: GlobalStyles.colors.primary500,
     fontWeight: "bold",
+  },
+  footerButtons: {
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
 });
