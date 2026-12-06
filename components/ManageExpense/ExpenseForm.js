@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { useState } from "react";
 import dayjs from "dayjs";
 
@@ -7,31 +7,68 @@ import Button from "../UI/Button";
 import DateInput from "./DateInput";
 import { GlobalStyles } from "../../constants/styles";
 
-function ExpenseForm({ onCancel, onSubmit, submitButtonLabel }) {
-  const [inputValues, setInputValues] = useState({
-    amount: "",
-    date: dayjs().format("YYYY-MM-DD"),
-    description: "",
+function ExpenseForm({ onCancel, onSubmit, submitButtonLabel, defaultValues }) {
+  const [inputs, setInputs] = useState({
+    amount: {
+      value: defaultValues ? defaultValues.amount.toString() : "",
+      isValid: true,
+    },
+    date: {
+      value: defaultValues
+        ? dayjs(defaultValues.date).format("YYYY-MM-DD")
+        : dayjs().format("YYYY-MM-DD"),
+      isValid: true,
+    },
+    description: {
+      value: defaultValues ? defaultValues.description : "",
+      isValid: true,
+    },
   });
 
   function inputChangedHandler(inputIdentifier, enteredValue) {
-    setInputValues((curInputValues) => {
+    setInputs((curInputs) => {
       return {
-        ...curInputValues,
-        [inputIdentifier]: enteredValue,
+        ...curInputs,
+        [inputIdentifier]: { value: enteredValue, isValid: true },
       };
     });
   }
 
   function submitHandler() {
     const expenseDate = {
-      amount: +inputValues.amount,
-      date: new Date(inputValues.date),
-      description: inputValues.description,
+      amount: +inputs.amount.value,
+      date: new Date(inputs.date.value),
+      description: inputs.description.value,
     };
 
+    const amountIsValid = !isNaN(expenseDate.amount) && expenseDate.amount > 0;
+    const dateIsValid =
+      expenseDate.date.toString() !== "Invalid Date" &&
+      !dayjs(inputs.date.value).isAfter(dayjs(), "day");
+    const descriptionIsValid = expenseDate.description.trim().length > 0;
+
+    if (!amountIsValid || !descriptionIsValid || !dateIsValid) {
+      //   Alert.alert("Invalid input", "Please check your input values");
+
+      setInputs((curInputs) => {
+        return {
+          amount: { value: curInputs.amount.value, isValid: amountIsValid },
+          date: { value: curInputs.date.value, isValid: dateIsValid },
+          description: {
+            value: curInputs.description.value,
+            isValid: descriptionIsValid,
+          },
+        };
+      });
+      return;
+    }
     onSubmit(expenseDate);
   }
+
+  const formIsInvalid =
+    !inputs.amount.isValid ||
+    !inputs.date.isValid ||
+    !inputs.description.isValid;
 
   return (
     <View style={styles.form}>
@@ -40,17 +77,18 @@ function ExpenseForm({ onCancel, onSubmit, submitButtonLabel }) {
         <Input
           style={styles.rowInput}
           label="Amount:"
+          invalid={!inputs.amount.isValid}
           TextInputConfig={{
             fontSize: 18,
             keyboardType: "decimal-pad",
             onChangeText: inputChangedHandler.bind(this, "amount"),
-            value: inputValues.amount,
+            value: inputs.amount.value,
           }}
         />
         <DateInput
           style={styles.rowInput}
           label="date:"
-          date={inputValues.date}
+          date={inputs.date.value}
           onChangeDate={(newDate) => {
             const formattedDate = dayjs(newDate).format("YYYY-MM-DD");
             inputChangedHandler("date", formattedDate);
@@ -60,15 +98,19 @@ function ExpenseForm({ onCancel, onSubmit, submitButtonLabel }) {
 
       <Input
         label="Description:"
+        invalid={!inputs.description.isValid}
         TextInputConfig={{
           fontSize: 15,
-          backgroundColor: GlobalStyles.colors.primary100,
-          borderRadius: 10,
           multiline: true,
           onChangeText: inputChangedHandler.bind(this, "description"),
-          value: inputValues.description,
+          value: inputs.description.value,
         }}
       />
+      {formIsInvalid && (
+        <Text style={styles.erorrtext}>
+          Invalid input values - please check your entered data!
+        </Text>
+      )}
       <View style={styles.Buttons}>
         <Button style={styles.Button} mode="flat" onPress={onCancel}>
           Cancel
@@ -99,6 +141,11 @@ const styles = StyleSheet.create({
   },
   rowInput: {
     flex: 1,
+  },
+  erorrtext: {
+    textAlign: "center",
+    color: GlobalStyles.colors.error500,
+    margin: 8,
   },
   Buttons: {
     flexDirection: "row",

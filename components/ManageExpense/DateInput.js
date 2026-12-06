@@ -33,6 +33,7 @@ function DateInput({ label, date, onChangeDate, style }) {
             <DateItemPicker
               mode="single"
               date={date || dayjs()}
+              maxDate={dayjs()}
               onChange={(params) => {
                 onChangeDate(params.date);
                 setModalVisible(false);
