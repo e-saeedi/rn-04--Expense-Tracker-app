@@ -4,7 +4,7 @@ import IconButton from "../components/UI/IconButton";
 import { GlobalStyles } from "../constants/styles";
 import { ExpensesContext } from "../Store/expenses-context";
 import ExpenseForm from "../components/ManageExpense/ExpenseForm";
-import { storeExpense } from "../util/http";
+import { deleteExpense, storeExpense, updateExpense } from "../util/http";
 
 function ManageExpense({ route, navigation }) {
   const expensesCtx = useContext(ExpensesContext);
@@ -22,7 +22,8 @@ function ManageExpense({ route, navigation }) {
     });
   }, [navigation, isEditing]);
 
-  function deleteExpenseHandler() {
+  async function deleteExpenseHandler() {
+    await deleteExpense(editedExpenseId);
     expensesCtx.deleteExpense(editedExpenseId);
     navigation.goBack();
   }
@@ -31,12 +32,13 @@ function ManageExpense({ route, navigation }) {
     navigation.goBack();
   }
 
-  async function confirmHandler(expensesDate) {
+  async function confirmHandler(expenseDate) {
     if (isEditing) {
-      expensesCtx.updateExpense(editedExpenseId, expensesDate);
+      expensesCtx.updateExpense(editedExpenseId, expenseDate);
+      updateExpense(editedExpenseId, expenseDate);
     } else {
-      const id = await storeExpense(expensesDate);
-      expensesCtx.addExpense({ ...expensesDate, id: id });
+      const id = await storeExpense(expenseDate);
+      expensesCtx.addExpense({ ...expenseDate, id: id });
     }
     navigation.goBack();
   }
