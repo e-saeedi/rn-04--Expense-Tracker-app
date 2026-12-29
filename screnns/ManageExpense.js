@@ -31,12 +31,12 @@ function ManageExpense({ route, navigation }) {
     navigation.goBack();
   }
 
-  function confirmHandler(expensesDate) {
+  async function confirmHandler(expensesDate) {
     if (isEditing) {
       expensesCtx.updateExpense(editedExpenseId, expensesDate);
     } else {
-      storeExpense(expensesDate);
-      expensesCtx.addExpense(expensesDate);
+      const id = await storeExpense(expensesDate);
+      expensesCtx.addExpense({ ...expensesDate, id: id });
     }
     navigation.goBack();
   }
