@@ -80,6 +80,7 @@ function ExpenseForm({ onCancel, onSubmit, submitButtonLabel, defaultValues }) {
           invalid={!inputs.amount.isValid}
           TextInputConfig={{
             fontSize: 18,
+            height: 42,
             keyboardType: "decimal-pad",
             onChangeText: inputChangedHandler.bind(this, "amount"),
             value: inputs.amount.value,
