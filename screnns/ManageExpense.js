@@ -7,9 +7,12 @@ import { ExpensesContext } from "../Store/expenses-context";
 import ExpenseForm from "../components/ManageExpense/ExpenseForm";
 import { deleteExpense, storeExpense, updateExpense } from "../util/http";
 import LoadingOverlay from "../components/UI/LoadingOverlay";
-
+import ErrorOverlay from "../components/UI/ErrorOverlay";
+//////////////////////////////////////////////////////////////////////////////////////////////
 function ManageExpense({ route, navigation }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState();
+
   const expensesCtx = useContext(ExpensesContext);
 
   const editedExpenseId = route.params?.expenseId;
@@ -27,9 +30,14 @@ function ManageExpense({ route, navigation }) {
 
   async function deleteExpenseHandler() {
     setIsSubmitting(true);
-    await deleteExpense(editedExpenseId);
-    expensesCtx.deleteExpense(editedExpenseId);
-    navigation.goBack();
+    try {
+      await deleteExpense(editedExpenseId);
+      expensesCtx.deleteExpense(editedExpenseId);
+      navigation.goBack();
+    } catch (error) {
+      setError("Could not delete expense - pleaase try again later!");
+      setIsSubmitting(false);
+    }
   }
 
   function cancelHandler() {
@@ -38,14 +46,23 @@ function ManageExpense({ route, navigation }) {
 
   async function confirmHandler(expenseDate) {
     setIsSubmitting(true);
-    if (isEditing) {
-      expensesCtx.updateExpense(editedExpenseId, expenseDate);
-      updateExpense(editedExpenseId, expenseDate);
-    } else {
-      const id = await storeExpense(expenseDate);
-      expensesCtx.addExpense({ ...expenseDate, id: id });
+    try {
+      if (isEditing) {
+        expensesCtx.updateExpense(editedExpenseId, expenseDate);
+        updateExpense(editedExpenseId, expenseDate);
+      } else {
+        const id = await storeExpense(expenseDate);
+        expensesCtx.addExpense({ ...expenseDate, id: id });
+      }
+      navigation.goBack();
+    } catch (error) {
+      setError("Could not save data - please try again later!");
+      setIsSubmitting(false);
     }
-    navigation.goBack();
+  }
+
+  if (error && !isSubmitting) {
+    return <ErrorOverlay message={error} />;
   }
 
   if (isSubmitting) {
